@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2910
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.motorvehiclemanufacture.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2910")
+  (:iri-base "https://itonami.cloud/ns/motor-vehicle-manufacture#")
+
+  (class :motor-vehicle-manufacture/VehicleAssemblyRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:motor-vehicle-manufacture/DomainGovernedArtifact])
+    (:primary-key :motor-vehicle-manufacture/entityId)
+    (:required [:motor-vehicle-manufacture/entityId :motor-vehicle-manufacture/vin :motor-vehicle-manufacture/buildPhase :motor-vehicle-manufacture/productionTimestamp :motor-vehicle-manufacture/isCompleted])
+    (:invariant "buildPhase must follow the sequence chassis → powertrain → trim → final; isCompleted is true only when buildPhase equals 'final'.")
+    (:meaning "Enforces that a VehicleAssemblyRecord progresses through defined build phases in order and cannot skip stages."))
+
+  (class :motor-vehicle-manufacture/TypeApprovalEvidence
+    (:extends [:kotoba/Resource])
+    (:implements [:motor-vehicle-manufacture/DomainGovernedArtifact])
+    (:primary-key :motor-vehicle-manufacture/entityId)
+    (:required [:motor-vehicle-manufacture/entityId :motor-vehicle-manufacture/jurisdictionCode :motor-vehicle-manufacture/approvalNumber :motor-vehicle-manufacture/issuedTimestamp :motor-vehicle-manufacture/isValid])
+    (:invariant "CertificateOfConformity.isIssued must be false if any linked TypeApprovalEvidence.isValid is false.")
+    (:meaning "Ensures that no vehicle can be certified unless all required TypeApprovalEvidence records for its target jurisdictions are valid."))
+
+  (class :motor-vehicle-manufacture/EndOfLineDefect
+    (:extends [:kotoba/Resource])
+    (:implements [:motor-vehicle-manufacture/DomainGovernedArtifact])
+    (:primary-key :motor-vehicle-manufacture/entityId)
+    (:required [:motor-vehicle-manufacture/entityId :motor-vehicle-manufacture/defectCode :motor-vehicle-manufacture/severity :motor-vehicle-manufacture/detectedTimestamp :motor-vehicle-manufacture/isResolved])
+    (:invariant "CertificateOfConformity.isIssued must be false if any linked EndOfLineDefect.isResolved is false.")
+    (:meaning "Prevents Certificate-of-Conformity issuance while any linked EndOfLineDefect remains unresolved."))
+
+  (class :motor-vehicle-manufacture/RobotDispatchOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:motor-vehicle-manufacture/DomainGovernedArtifact])
+    (:primary-key :motor-vehicle-manufacture/entityId)
+    (:required [:motor-vehicle-manufacture/entityId :motor-vehicle-manufacture/robotCellId :motor-vehicle-manufacture/operationCode :motor-vehicle-manufacture/dispatchedTimestamp :motor-vehicle-manufacture/isCompleted])
+    (:invariant "CertificateOfConformity.isIssued must be false if any linked UpstreamPartPedigree.isCertified is false.")
+    (:meaning "Guarantees that every UpstreamPartPedigree linked to a vehicle is certified before that vehicle's certificate is issued."))
+
+  (class :motor-vehicle-manufacture/CertificateOfConformity
+    (:extends [:kotoba/Resource])
+    (:implements [:motor-vehicle-manufacture/DomainGovernedArtifact])
+    (:primary-key :motor-vehicle-manufacture/entityId)
+    (:required [:motor-vehicle-manufacture/entityId :motor-vehicle-manufacture/certificateNumber :motor-vehicle-manufacture/issuanceTimestamp :motor-vehicle-manufacture/conformityScore :motor-vehicle-manufacture/isIssued])
+    (:invariant "VehicleAssemblyRecord.isCompleted must be false if any linked RobotDispatchOrder.isCompleted is false.")
+    (:meaning "Validates that all required RobotDispatchOrders for a vehicle have completed before final assembly sign-off."))
+
+  (class :motor-vehicle-manufacture/UpstreamPartPedigree
+    (:extends [:kotoba/Resource])
+    (:implements [:motor-vehicle-manufacture/DomainGovernedArtifact])
+    (:primary-key :motor-vehicle-manufacture/entityId)
+    (:required [:motor-vehicle-manufacture/entityId :motor-vehicle-manufacture/partNumber :motor-vehicle-manufacture/supplierName :motor-vehicle-manufacture/receivedTimestamp :motor-vehicle-manufacture/isCertified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Supply-chain provenance record for a component installed in a vehicle, ensuring traceability from supplier to final assembly."))
+
+  (relation :motor-vehicle-manufacture/vehicleHasDefect
+    (:from :motor-vehicle-manufacture/VehicleAssemblyRecord)
+    (:to :motor-vehicle-manufacture/EndOfLineDefect)
+    (:foreign-key :motor-vehicle-manufacture/entityId))
+
+  (relation :motor-vehicle-manufacture/vehicleRequiresApproval
+    (:from :motor-vehicle-manufacture/VehicleAssemblyRecord)
+    (:to :motor-vehicle-manufacture/TypeApprovalEvidence)
+    (:foreign-key :motor-vehicle-manufacture/entityId))
+
+  (relation :motor-vehicle-manufacture/vehicleDispatchedToRobot
+    (:from :motor-vehicle-manufacture/VehicleAssemblyRecord)
+    (:to :motor-vehicle-manufacture/RobotDispatchOrder)
+    (:foreign-key :motor-vehicle-manufacture/entityId))
+
+  (relation :motor-vehicle-manufacture/vehicleCertifiedBy
+    (:from :motor-vehicle-manufacture/VehicleAssemblyRecord)
+    (:to :motor-vehicle-manufacture/CertificateOfConformity)
+    (:foreign-key :motor-vehicle-manufacture/entityId))
+
+  (relation :motor-vehicle-manufacture/vehicleContainsPart
+    (:from :motor-vehicle-manufacture/VehicleAssemblyRecord)
+    (:to :motor-vehicle-manufacture/UpstreamPartPedigree)
+    (:foreign-key :motor-vehicle-manufacture/entityId))
+
+  (action :motor-vehicle-manufacture/register-vehicle-intake
+    (:target :motor-vehicle-manufacture/VehicleAssemblyRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new VehicleAssemblyRecord when a vehicle enters the assembly line, assigning a VIN and initial build phase."))
+
+  (action :motor-vehicle-manufacture/screen-end-of-line-defect
+    (:target :motor-vehicle-manufacture/EndOfLineDefect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a quality defect detected during end-of-line screening, classifying severity and linking to the vehicle."))
+
+  (action :motor-vehicle-manufacture/dispatch-robot-operation
+    (:target :motor-vehicle-manufacture/RobotDispatchOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a dispatch order to a robotic cell to perform a specific assembly or quality operation on a vehicle."))
+
+  (action :motor-vehicle-manufacture/issue-certificate-of-conformity
+    (:target :motor-vehicle-manufacture/CertificateOfConformity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes and issues a Certificate of Conformity for a vehicle after all approvals, defects, and part certifications are verified."))
+
+  (action :motor-vehicle-manufacture/certify-upstream-part
+    (:target :motor-vehicle-manufacture/UpstreamPartPedigree)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an upstream component as quality-certified upon incoming inspection, enabling its use in vehicle assembly."))
+
+)
