@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VehicleAssemblyRecord } from './VehicleAssemblyRecord.js';
+import type { Isic2910SchemeEntry } from './Isic2910SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TypeApprovalEvidence {
+export namespace Isic2910Receipt {
   export type PropertyKeys =
-    | 'approvalNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'issuedTimestamp'
-    | 'isValid'
-    | 'jurisdictionCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly vehicle: $SingleLinkAccessor<VehicleAssemblyRecord>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic2910SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalNumber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvalNumber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace TypeApprovalEvidence {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace TypeApprovalEvidence {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'ReceiptId'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace TypeApprovalEvidence {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TypeApprovalEvidence, TypeApprovalEvidence.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2910Receipt, Isic2910Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TypeApprovalEvidence.Props = keyof TypeApprovalEvidence.Props,
-  > = $Osdk.Instance<TypeApprovalEvidence, OPTIONS, K>;
+    K extends keyof Isic2910Receipt.Props = keyof Isic2910Receipt.Props,
+  > = $Osdk.Instance<Isic2910Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TypeApprovalEvidence.Props = keyof TypeApprovalEvidence.Props,
+    K extends keyof Isic2910Receipt.Props = keyof Isic2910Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TypeApprovalEvidence extends $ObjectTypeDefinition {
+export interface Isic2910Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TypeApprovalEvidence';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic2910Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TypeApprovalEvidence.ObjectSet;
-    props: TypeApprovalEvidence.Props;
-    linksType: TypeApprovalEvidence.Links;
-    strictProps: TypeApprovalEvidence.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TypeApprovalEvidence';
-    description: 'Per-jurisdiction homologation or type-approval documentation required before a vehicle model can be manufactured and sold.';
-    displayName: 'Type Approval Evidence';
+    objectSet: Isic2910Receipt.ObjectSet;
+    props: Isic2910Receipt.Props;
+    linksType: Isic2910Receipt.Links;
+    strictProps: Isic2910Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic2910Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-2910.';
+    displayName: 'ISIC-2910 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface TypeApprovalEvidence extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      vehicle: $ObjectMetadata.Link<VehicleAssemblyRecord, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic2910SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalNumber'
+       *   display name: 'CanonicalTargetId'
        */
-      approvalNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface TypeApprovalEvidence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface TypeApprovalEvidence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'ReceiptId'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface TypeApprovalEvidence extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.TypeApprovalEvidence';
+    rid: 'ri.Isic2910Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TypeApprovalEvidence = {
+export const Isic2910Receipt = {
   type: 'object',
-  apiName: 'TypeApprovalEvidence',
+  apiName: 'Isic2910Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TypeApprovalEvidence',
+    rid: 'ri.Isic2910Receipt',
   },
-} satisfies TypeApprovalEvidence & { internalDoNotUseMetadata: { rid: string } } as TypeApprovalEvidence;
+} satisfies Isic2910Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic2910Receipt;
