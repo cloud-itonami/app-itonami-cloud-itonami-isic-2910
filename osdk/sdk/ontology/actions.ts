@@ -1,5 +1,3 @@
-export { certifyUpstreamPart } from './actions/certifyUpstreamPart.js';
-export { dispatchRobotOperation } from './actions/dispatchRobotOperation.js';
-export { issueCertificateOfConformity } from './actions/issueCertificateOfConformity.js';
-export { registerVehicleIntake } from './actions/registerVehicleIntake.js';
-export { screenEndOfLineDefect } from './actions/screenEndOfLineDefect.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
